@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Assignment 1: Detecting Scientific Conflicts with Prompting</title>
+<style>
+  @page { size: A4; margin: 13mm 15mm 12mm 15mm; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 9.3pt; line-height: 1.32; color: #111; margin: 0; }
+  h1 { font-size: 14pt; margin: 0 0 2pt 0; }
+  .meta { font-size: 8.6pt; color: #333; margin-bottom: 6pt; }
+  h2 { font-size: 10.5pt; margin: 8pt 0 3pt 0; border-bottom: 0.6pt solid #999; padding-bottom: 1pt; }
+  p { margin: 0 0 4pt 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.3pt; margin: 2pt 0 5pt 0; }
+  th, td { border: 0.5pt solid #aaa; padding: 1.6pt 3.5pt; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  pre { font-family: Menlo, Consolas, monospace; font-size: 7.4pt; line-height: 1.25; background: #f4f4f4; border: 0.5pt solid #ccc; padding: 3pt 5pt; margin: 2pt 0 4pt 0; white-space: pre-wrap; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 8pt; }
+  ul { margin: 0 0 4pt 0; padding-left: 14pt; }
+  li { margin-bottom: 1.5pt; }
+  .no { color: #a00; }
+</style>
+</head>
+<body>
+
+<h1>Assignment 1: Detecting Scientific Conflicts with Prompting</h1>
+<div class="meta">Saaba Pervez · Engineering with Generative AI, WS 2026/27 · Code: <code>github.com/SaabaPervez/scientific-conflicts</code><br>
+Model tested: <b>Claude Opus 5.5</b> (<code>claude-opus-5-5</code>, Anthropic), one run per prompt on 8 December 2026</div>
+
+<h2>1. Paper pairs</h2>
+<p>All three pairs are from LLM research. I know this area best, and it has several well-known debates where the second paper reacts directly to the first one. I only kept a pair if paper B actually tests paper A's claim (not just cites it), if both PDFs are free on arXiv, and if the pair adds a different conflict type to the set. The gold labels with section and table references are in <code>data/gold/pair1-3.json</code>.</p>
+<table>
+<tr><th>Pair</th><th>Paper A</th><th>Paper B</th><th>Gold type</th><th>Why it is a real disagreement</th></tr>
+<tr><td>1</td><td>Madaan et al. 2023, <i>Self-Refine</i> (arXiv 2303.17651)</td><td>Huang et al. 2023, <i>LLMs Cannot Self-Correct Reasoning Yet</i> (2310.01798)</td><td>methodological</td><td>A reports ~20% average gain from self-feedback. B shows that the gains in earlier work depend on oracle labels deciding when to stop, and on weak initial prompts. Without them accuracy drops (GPT-4 GSM8K 95.5 &rarr; 89.0, Tab. 3). B even re-tests Self-Refine's CommonGen-Hard task (Tab. 8).</td></tr>
+<tr><td>2</td><td>Kosinski 2023, <i>ToM May Have Spontaneously Emerged in LLMs</i>, v1 (2302.02083v1)</td><td>Ullman 2023, <i>LLMs Fail on Trivial Alterations to ToM Tasks</i> (2302.08399)</td><td>contradictory results</td><td>Same model (davinci-003), same vignettes. A: 93% of false-belief tasks solved, so ToM-like ability emerged. B: small changes that keep the ToM logic (transparent bag, protagonist can't read) make it fail, so no robust ToM. I used v1 because it is the version Ullman answered.</td></tr>
+<tr><td>3</td><td>Kaplan et al. 2020, <i>Scaling Laws for Neural LMs</i> (2001.08361)</td><td>Hoffmann et al. 2022, <i>Training Compute-Optimal LLMs</i> (2203.15556)</td><td>effect-size</td><td>Both say model size and data should grow with compute, but A gets N&nbsp;~&nbsp;C<sup>0.73</sup> (Sec. 6.1) and B gets N&nbsp;~&nbsp;C<sup>~0.5</sup> (Tab. 2). Big practical effect: 70B Chinchilla beats 280B Gopher.</td></tr>
+</table>
+
+<h2>2. Setup and prompts</h2>
+<p><b>Input.</b> Only the two arXiv abstracts, with titles, marked <code>=== PAPER A ===</code> and <code>=== PAPER B ===</code>. <code>fetch_papers.py</code> saves the exact text to <code>data/inputs/</code>, so every strategy gets identical paper text. <b>Model.</b> Claude Opus 5.5, called with <code style="white-space:nowrap">run.py --provider claude-cli</code> through the Claude Code CLI in headless mode. Tools, MCP servers and settings files are switched off, so the model only sees my system and user prompt. The CLI has no temperature option, so default sampling was used. The code also supports the Gemini, OpenAI and Anthropic APIs. <b>System prompt</b> (all strategies): <i>"You are a careful research analyst who compares scientific papers. You answer with a single valid JSON object and nothing else..."</i>. All prompts list the six conflict types with the one-line definitions from the assignment sheet. Full prompts are in <code>prompts/</code>.</p>
+<p><b>Strategy 1, zero-shot</b> (direct instruction):</p>
+<pre>Below are texts from two scientific papers that address the same research question.
+Identify the main point on which they disagree.
+Classify the disagreement as exactly one of these conflict types: {six types with definitions}
+=== PAPER A === {title + abstract}
+=== PAPER B === {title + abstract}
+Return a JSON object with exactly these keys:
+{"conflicting_claim": "&lt;one sentence&gt;", "conflict_type": "&lt;one of the six labels&gt;",
+ "explanation": "&lt;two to four sentences&gt;"}</pre>
+<p><b>Strategy 2, few-shot:</b> the same prompt plus one worked example before the real pair: LK-99 (Lee et al. 2023, room-temperature superconductor) vs. Zhu et al. 2023 (resistivity drop explained by a Cu<sub>2</sub>S impurity), with the answer <code>replication_failure</code>. I took it from physics on purpose so it can't leak anything about my test pairs.</p>
+<p><b>Strategy 3, structured comparison:</b> the model has to fill in the evidence before it answers:</p>
+<pre>1. For each paper, extract its main claim, its method, the data or models it uses, and its key result.
+2. Compare the two papers: do they study the same system and conditions? Do their results point in
+   opposite directions, or in the same direction with different magnitudes? Does one paper re-test the other?
+3. Use the comparison to choose the single best conflict type. Prefer the type that names the cause of the
+   disagreement (method, scope, magnitude) over plain "contradictory_results" when the texts show such a cause.
+Return JSON: {"paper_a": {claim, method, data_or_models, key_result}, "paper_b": {...},
+              "comparison": "...", "conflicting_claim": "...", "conflict_type": "...", "explanation": "..."}</pre>
+
+<h2>3. Results</h2>
+<p>I compared every output with my gold label by hand. Claim correct = yes/partial/no. Explanation scored 1 (wrong) to 5 (as good as my own). Notes per row are in <code>results/manual_scores.csv</code>.</p>
+<table>
+<tr><th>Pair</th><th>Strategy</th><th>Gold type</th><th>Predicted type</th><th>Type correct</th><th>Claim correct</th><th>Explanation (1-5)</th></tr>
+<tr><td>1</td><td>zero-shot</td><td>methodological</td><td>methodological</td><td>yes</td><td>yes</td><td>5</td></tr>
+<tr><td>1</td><td>few-shot</td><td>methodological</td><td>methodological</td><td>yes</td><td>yes</td><td>4</td></tr>
+<tr><td>1</td><td>structured</td><td>methodological</td><td>methodological</td><td>yes</td><td>yes</td><td>3</td></tr>
+<tr><td>2</td><td>zero-shot</td><td>contradictory</td><td>replication failure</td><td class="no">no</td><td>yes</td><td>3</td></tr>
+<tr><td>2</td><td>few-shot</td><td>contradictory</td><td>methodological</td><td class="no">no</td><td>yes</td><td>4</td></tr>
+<tr><td>2</td><td>structured</td><td>contradictory</td><td>methodological</td><td class="no">no</td><td>yes</td><td>3</td></tr>
+<tr><td>3</td><td>zero-shot</td><td>effect-size</td><td>methodological</td><td class="no">no</td><td>yes</td><td>3</td></tr>
+<tr><td>3</td><td>few-shot</td><td>effect-size</td><td>methodological</td><td class="no">no</td><td>yes</td><td>3</td></tr>
+<tr><td>3</td><td>structured</td><td>effect-size</td><td>methodological</td><td class="no">no</td><td>yes</td><td>2</td></tr>
+<tr><th colspan="4">Total per strategy</th><th>type</th><th>claim</th><th>mean expl.</th></tr>
+<tr><td colspan="4">zero-shot / few-shot / structured</td><td>1/3 · 1/3 · 1/3</td><td>3/3 · 3/3 · 3/3</td><td>3.7 · 3.7 · 2.7</td></tr>
+</table>
+<p>The model found the conflicting claim in all nine runs, but got the type right only for pair 1. Eight of the nine answers said <code>methodological_disagreement</code>, so the model seems to use it as the safe default. The strategies hardly differ on type. Zero-shot and few-shot tie on explanation quality. Structured was worst, which surprised me because I expected it to win (Section 5 has my explanation).</p>
+
+<h2>4. Failure cases</h2>
+<p><b>Pair 3, all strategies: effect-size read as methodological.</b> On their own, the abstracts sound like opposite recipes. Kaplan says to train <i>"very large models on a relatively modest amount of data"</i> and Chinchilla says model size and tokens <i>"should be scaled equally"</i>. The numbers that show both papers point the same way (C<sup>0.73</sup> vs. C<sup>0.5</sup>) are only in Kaplan Sec. 6.1 and Chinchilla Table 2, not in the abstracts. Without them the model can't see "same direction, different size", so it calls the prescriptions "opposing" and then names the cause (a different experimental design) as the type. The structured answer says this directly: <i>"because the abstracts point to differences in experimental methodology"</i>. To be fair, <code>methodological</code> is not a crazy answer. Chinchilla does blame Kaplan's fixed learning-rate schedule. The categories overlap, and the model labelled the <i>reason</i> for the disagreement, not the disagreement itself.</p>
+<p><b>Pair 2, structured: my own prompt pushed it to the wrong answer.</b> Step 3 of the structured prompt says to prefer a type that names a cause <i>over plain "contradictory_results"</i>. I added that line with pair 3 in mind, but on pair 2 the model followed it exactly. It said the papers differ in "evaluation criteria (average performance versus robustness)" and chose methodological, even though both papers test the same model on the same tasks and draw opposite conclusions. Zero-shot chose <code>replication_failure</code> instead. That is also wrong, because Ullman does not repeat Kosinski's experiment, he changes the tasks. Ullman's abstract does use the word "replication", but in a different sense ("the replication of this reasoning in machine intelligence"), and I think this may have nudged the model. Lesson: an instruction meant to fix one pair can break another, so the prompt should be checked on all pairs after every change.</p>
+
+<h2>5. Can you identify a conflict from the abstracts alone?</h2>
+<p>Only partly. The main claim is easy, since every abstract states its headline result. The type and the reason are not in the abstracts. Huang et al. never name Self-Refine and don't mention oracle labels or unfair initial prompts (Tables 2, 3, 8). Ullman only talks about "a recent purported success case" and never says what he changed (Figures 1-2). Neither scaling paper gives its exponents or mentions the learning-rate schedule. This is the evidence I'll need RAG to retrieve from the full PDFs in Assignment 2.</p>
+<p>One thing I didn't expect: the best answers used facts that are <b>not in the input at all</b>. The zero-shot answer for pair 1 (my only 5) mentions oracle correctness labels and weaker initial prompts. The pair 3 answers mention tuned learning-rate schedules. The model knows these famous papers from training. So part of the explanation score measures memory, not reading. It also explains why the structured strategy scored lowest: it made the model extract from the given text first, so it stayed closer to the abstracts and was vaguer. For Assignment 2, I want the answers to cite the retrieved passages, so I can check where each statement comes from.</p>
+
+<h2>6. Use of AI tools</h2>
+<p>I used Claude Code (with Claude Opus 5.5) as a coding assistant to write the Python scripts (<code>fetch_papers.py</code>, <code>run.py</code>, <code>evaluate.py</code>, <code>llm.py</code>) and to help draft and edit this report. The same model is also the one being tested, called through the Claude Code CLI as described in Section 2. I chose the paper pairs, wrote the gold labels and did the manual scoring.</p>
+
+</body>
+</html>

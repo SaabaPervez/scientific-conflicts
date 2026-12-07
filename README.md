@@ -12,6 +12,9 @@ Assignment 1 of *Engineering with Generative AI* (Winter Semester 2026/27). An L
 
 Gold labels, with section and table references, are in `data/gold/`.
 
+**Report:** [report/report.pdf](report/report.pdf) (two pages; source `report/report.html`, rebuilt with `report/build_pdf.sh`).
+**Model used for the reported results:** Claude Opus 5.5 (`claude-opus-5-5`, Anthropic), called through the Claude Code CLI on 8 December 2026.
+
 ## Layout
 
 ```
