@@ -1,0 +1,24 @@
+Below are texts from two scientific papers that address the same research question.
+Your task is to identify the main point on which they disagree and classify the disagreement.
+
+The possible conflict types are:
+{{CONFLICT_TYPES}}
+
+=== PAPER A ===
+{{PAPER_A}}
+
+=== PAPER B ===
+{{PAPER_B}}
+
+Work through these steps before you decide:
+1. For each paper, extract its main claim, its method, the data or models it uses, and its key quantitative or qualitative result.
+2. Compare the two papers: do they study the same system and conditions? Do their results point in opposite directions, or in the same direction with different magnitudes? Does one paper re-test the other, and if so, does it change the method or setup?
+3. Use the comparison to choose the single best conflict type. Prefer the type that names the cause of the disagreement (method, scope, magnitude) over plain "contradictory_results" when the texts show such a cause.
+
+Return a JSON object with exactly these keys, filled in that order:
+{"paper_a": {"claim": "...", "method": "...", "data_or_models": "...", "key_result": "..."},
+ "paper_b": {"claim": "...", "method": "...", "data_or_models": "...", "key_result": "..."},
+ "comparison": "<two to four sentences comparing setups and results>",
+ "conflicting_claim": "<the main claim on which the papers disagree, one sentence>",
+ "conflict_type": "<one of the six labels above>",
+ "explanation": "<two to four sentences explaining the disagreement>"}

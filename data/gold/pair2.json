@@ -1,0 +1,23 @@
+{
+  "pair_id": "pair2",
+  "domain": "computer science / cognitive science",
+  "paper_a": {
+    "title": "Theory of Mind May Have Spontaneously Emerged in Large Language Models (version 1)",
+    "authors": "Michal Kosinski",
+    "year": 2023,
+    "doi_or_url": "https://arxiv.org/abs/2302.02083v1",
+    "arxiv_id": "2302.02083v1"
+  },
+  "paper_b": {
+    "title": "Large Language Models Fail on Trivial Alterations to Theory-of-Mind Tasks",
+    "authors": "Tomer D. Ullman",
+    "year": 2023,
+    "doi_or_url": "https://arxiv.org/abs/2302.08399",
+    "arxiv_id": "2302.08399"
+  },
+  "conflicting_claim": "GPT-3.5 (text-davinci-003) has a theory-of-mind-like ability, as shown by solving classic false-belief tasks.",
+  "conflict_type": "contradictory_results",
+  "evidence_a": "Abstract and Figure 3: davinci-003 solves 93% of the false-belief tasks (20 Unexpected Contents + 20 Unexpected Transfer tasks), comparable to nine-year-old children; Studies 1-2 (Figures 1-2) track its belief predictions sentence by sentence.",
+  "evidence_b": "Sections 2-3, Figures 1-2: using Kosinski's own vignettes and the same GPT-3.5 model, small changes that keep the ToM logic intact (transparent bag or containers, a protagonist who cannot read, being told the true contents, the cat placed on rather than in the box) make the model attribute the wrong belief in every variation.",
+  "explanation": "Paper A concludes from high average success that ToM-like ability has emerged in GPT-3.5. Paper B tests the same model on minimally altered versions of the same tasks and finds it fails them, concluding that it does not reason robustly about beliefs. The two papers reach opposite conclusions about the same capability of the same model."
+}

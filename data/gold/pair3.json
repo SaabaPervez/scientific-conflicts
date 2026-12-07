@@ -1,0 +1,23 @@
+{
+  "pair_id": "pair3",
+  "domain": "computer science (machine learning)",
+  "paper_a": {
+    "title": "Scaling Laws for Neural Language Models",
+    "authors": "Jared Kaplan, Sam McCandlish, Tom Henighan, Tom B. Brown, Benjamin Chess, Rewon Child, Scott Gray, Alec Radford, Jeffrey Wu, Dario Amodei",
+    "year": 2020,
+    "doi_or_url": "https://arxiv.org/abs/2001.08361",
+    "arxiv_id": "2001.08361"
+  },
+  "paper_b": {
+    "title": "Training Compute-Optimal Large Language Models",
+    "authors": "Jordan Hoffmann, Sebastian Borgeaud, Arthur Mensch, Elena Buchatskaya, Trevor Cai, Eliza Rutherford, Diego de Las Casas, Lisa Anne Hendricks, Johannes Welbl, Aidan Clark, Tom Hennigan, Eric Noland, Katie Millican, George van den Driessche, Bogdan Damoc, Aurelia Guy, Simon Osindero, Karen Simonyan, Erich Elsen, Jack W. Rae, Oriol Vinyals, Laurent Sifre",
+    "year": 2022,
+    "doi_or_url": "https://arxiv.org/abs/2203.15556",
+    "arxiv_id": "2203.15556"
+  },
+  "conflicting_claim": "How fast model size and training tokens should grow with the compute budget for compute-optimal training.",
+  "conflict_type": "effect_size_disagreement",
+  "evidence_a": "Section 6.1, Eq. 6.1 and Appendix A, Table 6: optimal model size grows as N ~ C^0.73 while data grows only as D ~ C^0.27, so most extra compute should go to larger models trained on relatively few tokens.",
+  "evidence_b": "Section 3, Table 2: three independent approaches estimate N ~ C^a and D ~ C^b with a = 0.50/0.49/0.46 and b = 0.50/0.51/0.54, i.e. parameters and tokens should scale about equally; Table 2 lists Kaplan et al. as a = 0.73, b = 0.27. Section 2 attributes the gap to Kaplan's fixed number of training tokens and learning-rate schedule for all models; Chinchilla (70B, 1.4T tokens) outperforms Gopher (280B).",
+  "explanation": "Both papers agree that model size and training data should both increase with compute, so the direction of the effect is the same. They disagree on the magnitude: Kaplan puts most extra compute into parameters (exponent 0.73), Chinchilla splits it about evenly (about 0.5 each). Chinchilla traces the difference to Kaplan's fixed learning-rate schedule and token count, which underestimates what smaller models reach with more data."
+}

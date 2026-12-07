@@ -1,0 +1,35 @@
+Below are texts from two scientific papers that address the same research question.
+Identify the main point on which they disagree.
+
+Classify the disagreement as exactly one of these conflict types:
+{{CONFLICT_TYPES}}
+
+Here is a worked example with its correct answer.
+
+--- EXAMPLE ---
+=== PAPER A ===
+Title: The First Room-Temperature Ambient-Pressure Superconductor (Lee, Kim, Kwon, 2023)
+Abstract (condensed): The authors synthesise a copper-doped lead apatite, LK-99, and report a sharp drop in resistivity with a critical temperature of about 400 K (127 °C) and partial levitation over a magnet. They conclude that LK-99 is a superconductor at room temperature and ambient pressure.
+
+=== PAPER B ===
+Title: First order transition in Pb10-xCux(PO4)6O containing Cu2S (Zhu, Wu, Li, Luo, 2023)
+Abstract (condensed): Following the published recipe, the authors re-synthesise LK-99 and find Cu2S impurities in the samples. The resistivity drop occurs near 385 K, matches a known structural phase transition of Cu2S, and shows no zero resistance. They conclude that the reported transition comes from the Cu2S impurity, not from superconductivity.
+
+Answer:
+{"conflicting_claim": "LK-99 is a superconductor at room temperature and ambient pressure.",
+ "conflict_type": "replication_failure",
+ "explanation": "Paper A reports a resistivity drop and levitation and interprets them as room-temperature superconductivity. Paper B re-synthesises the material with the same recipe and cannot reproduce superconductivity; it traces the resistivity drop to a phase transition of a Cu2S impurity. The later study therefore fails to replicate the earlier claim."}
+--- END OF EXAMPLE ---
+
+Now analyse the following pair in the same way.
+
+=== PAPER A ===
+{{PAPER_A}}
+
+=== PAPER B ===
+{{PAPER_B}}
+
+Return a JSON object with exactly these keys:
+{"conflicting_claim": "<the main claim on which the papers disagree, one sentence>",
+ "conflict_type": "<one of the six labels above>",
+ "explanation": "<two to four sentences explaining the disagreement>"}

@@ -1,0 +1,10 @@
+pair_id,strategy,claim_correct,explanation_score,notes
+pair1,zero_shot,yes,5,Names both causes from the gold label: oracle stopping labels and weaker initial prompts.
+pair1,few_shot,yes,4,"Right cause (stopping criteria, baselines) but less specific; repeats that Self-Refine helps math without noting the tiny gain."
+pair1,structured,yes,3,Right type but vague cause ('own framework and metrics'); misses oracle labels and the initial-prompt issue.
+pair2,zero_shot,yes,3,Content matches the gold explanation but frames Ullman's altered tasks as a replication attempt.
+pair2,few_shot,yes,4,Accurate and explicitly rules out replication failure; but labels the conflict methodological instead of contradictory.
+pair2,structured,yes,3,Reasonable 'average vs. robustness' argument but treats a direct contradiction as a method difference.
+pair3,zero_shot,yes,3,Names the learning-rate-schedule cause but misses that both papers agree on direction and differ in magnitude (0.73 vs 0.5).
+pair3,few_shot,yes,3,"Mentions the learning-rate schedule but calls the rules 'opposite', missing the effect-size framing."
+pair3,structured,yes,2,Calls the prescriptions 'opposing'; no exponents and no specific cause; type chosen because 'the abstracts point to methodology'.

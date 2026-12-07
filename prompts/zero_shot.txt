@@ -1,0 +1,16 @@
+Below are texts from two scientific papers that address the same research question.
+Identify the main point on which they disagree.
+
+Classify the disagreement as exactly one of these conflict types:
+{{CONFLICT_TYPES}}
+
+=== PAPER A ===
+{{PAPER_A}}
+
+=== PAPER B ===
+{{PAPER_B}}
+
+Return a JSON object with exactly these keys:
+{"conflicting_claim": "<the main claim on which the papers disagree, one sentence>",
+ "conflict_type": "<one of the six labels above>",
+ "explanation": "<two to four sentences explaining the disagreement>"}

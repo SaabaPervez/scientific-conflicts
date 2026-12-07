@@ -1,0 +1,23 @@
+{
+  "pair_id": "pair1",
+  "domain": "computer science (natural language processing)",
+  "paper_a": {
+    "title": "Self-Refine: Iterative Refinement with Self-Feedback",
+    "authors": "Aman Madaan, Niket Tandon, Prakhar Gupta, Skyler Hallinan, Luyu Gao, Sarah Wiegreffe, Uri Alon, Nouha Dziri, Shrimai Prabhumoye, Yiming Yang, Shashank Gupta, Bodhisattwa Prasad Majumder, Katherine Hermann, Sean Welleck, Amir Yazdanbakhsh, Peter Clark",
+    "year": 2023,
+    "doi_or_url": "https://arxiv.org/abs/2303.17651",
+    "arxiv_id": "2303.17651"
+  },
+  "paper_b": {
+    "title": "Large Language Models Cannot Self-Correct Reasoning Yet",
+    "authors": "Jie Huang, Xinyun Chen, Swaroop Mishra, Huaixiu Steven Zheng, Adams Wei Yu, Xinying Song, Denny Zhou",
+    "year": 2023,
+    "doi_or_url": "https://arxiv.org/abs/2310.01798",
+    "arxiv_id": "2310.01798"
+  },
+  "conflicting_claim": "An LLM can improve its own outputs by critiquing and revising them with self-generated feedback, without external feedback.",
+  "conflict_type": "methodological_disagreement",
+  "evidence_a": "Abstract and Section 3, Table 1: Self-Refine improves GPT-3.5, ChatGPT and GPT-4 outputs on 7 tasks by about 20% absolute on average; the gain on Math Reasoning is small (GPT-4: 92.9 -> 93.1).",
+  "evidence_b": "Section 3.2, Tables 2-3: self-correction only helps when oracle labels decide when to stop (GPT-3.5 GSM8K 75.9 -> 84.3); with intrinsic self-correction accuracy drops (GPT-3.5 CommonSenseQA 75.8 -> 38.1, GPT-4 GSM8K 95.5 -> 89.0). Section 5, Table 8: on Self-Refine's CommonGen-Hard task, a better initial prompt alone reaches 81.8 concept coverage, above Self-Refine's 67.0, and self-correcting it lowers it to 75.1.",
+  "explanation": "Paper B argues that reported self-correction gains come from the evaluation setup: oracle labels that stop correction once the answer is right, and initial prompts that omit requirements later supplied in the feedback prompt. Without these, self-correction does not improve and often degrades reasoning accuracy. The disagreement is therefore about how self-correction is evaluated, not two identical experiments with opposite outcomes."
+}
